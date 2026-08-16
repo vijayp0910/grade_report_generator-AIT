@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Semester Grade Report Generator</title>
+<link rel="stylesheet" href="style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app-shell">
+
+  <!-- LEFT: FORM PANEL -->
+  <aside class="form-panel" id="formPanel">
+    <div class="form-header">
+      <h2>⚙ Report Editor</h2>
+      <div class="form-header-actions">
+        <button class="btn btn-outline" id="btnLoadSaved" title="Load saved report">📂 Load</button>
+        <button class="btn btn-outline" id="btnReset" title="Reset form">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="form-body">
+
+      <!-- SECTION: Exam Info -->
+      <div class="form-section">
+        <h3 class="section-title">Examination Details</h3>
+        <div class="field-group">
+          <label>Examination</label>
+          <input type="text" id="f_examination" placeholder="e.g. SUMMER EXAMINATION - 2025"/>
+        </div>
+        <div class="field-group">
+          <label>Faculty</label>
+          <input type="text" id="f_faculty" placeholder="e.g. ENGINEERING AND TECHNOLOGY"/>
+        </div>
+        <div class="field-group">
+          <label>Institute Name</label>
+          <input type="text" id="f_institute" placeholder="e.g. ADARSH INSTITUTE OF TECHNOLOGY & RESEARCH CENTER"/>
+        </div>
+        <div class="field-group">
+          <label>Programme</label>
+          <textarea id="f_programme" rows="2" placeholder="e.g. BACHELOR OF TECHNOLOGY (ARTIFICIAL INTELLIGENCE & MACHINE LEARNING ENGINEERING)"></textarea>
+        </div>
+      </div>
+
+      <!-- SECTION: Student Info -->
+      <div class="form-section">
+        <h3 class="section-title">Student Details</h3>
+        <div class="field-row">
+          <div class="field-group">
+            <label>PRN</label>
+            <input type="text" id="f_prn" placeholder="e.g. 24063041921518"/>
+          </div>
+          <div class="field-group">
+            <label>Semester</label>
+            <select id="f_semester">
+              <option value="FIRST">FIRST</option>
+              <option value="SECOND">SECOND</option>
+              <option value="THIRD" selected>THIRD</option>
+              <option value="FOURTH">FOURTH</option>
+              <option value="FIFTH">FIFTH</option>
+              <option value="SIXTH">SIXTH</option>
+              <option value="SEVENTH">SEVENTH</option>
+              <option value="EIGHTH">EIGHTH</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Student Name</label>
+          <input type="text" id="f_studentName" placeholder="e.g. VIJAY MANOHAR PAWAR"/>
+        </div>
+      </div>
+
+      <!-- SECTION: Subjects -->
+      <div class="form-section">
+        <h3 class="section-title">
+          Subjects
+          <button class="btn btn-add" id="btnAddSubject">＋ Add Subject</button>
+        </h3>
+        <div id="subjectList"></div>
+      </div>
+
+      <!-- SECTION: Current Semester Performance -->
+      <div class="form-section">
+        <h3 class="section-title">
+          Current Semester Performance
+          <button class="btn-auto-calc" id="btnAutoCalc" title="Auto-calculate from subjects above">⟳ Auto-calc</button>
+        </h3>
+        <div class="perf-override-note" id="perfOverrideNote" style="display:none">
+          ✏ Manual override active — values won't auto-update from subjects.
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Credits</label>
+            <input type="number" id="f_curCredits" placeholder="auto" min="0"/>
+          </div>
+          <div class="field-group">
+            <label>Earned Credits</label>
+            <input type="number" id="f_curEarnedCredits" placeholder="auto" min="0"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Grade Points</label>
+            <input type="number" id="f_curGradePoints" placeholder="auto" min="0"/>
+          </div>
+          <div class="field-group">
+            <label>SGPA</label>
+            <input type="number" id="f_curSgpa" placeholder="auto" step="0.01" min="0" max="10"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: Cumulative Performance -->
+      <div class="form-section">
+        <h3 class="section-title">Cumulative Performance (Optional)</h3>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Credits</label>
+            <input type="text" id="f_cumCredits" placeholder="—"/>
+          </div>
+          <div class="field-group">
+            <label>Grade Points</label>
+            <input type="text" id="f_cumGradePoints" placeholder="—"/>
+          </div>
+          <div class="field-group">
+            <label>CGPA</label>
+            <input type="text" id="f_cgpa" placeholder="—"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: Institution Header -->
+      <div class="form-section collapsible collapsed" id="secHeader">
+        <h3 class="section-title toggleable">
+          Institution Header
+          <span class="toggle-icon">▼</span>
+        </h3>
+        <div class="collapsible-body">
+          <div class="field-group">
+            <label>Trust Name</label>
+            <input type="text" id="f_trust" value="LOKNETE MA. HANMANTRAO PATIL CHARITABLE TRUST'S"/>
+          </div>
+          <div class="field-group">
+            <label>Institution Name</label>
+            <input type="text" id="f_institutionName" value="ADARSH INSTITUTE OF TECHNOLOGY AND RESEARCH CENTRE,"/>
+          </div>
+          <div class="field-group">
+            <label>Address</label>
+            <input type="text" id="f_address" value="A/P: Khambale(Bha) Near Karve MIDC, Vita  Tal: Khanapur  Dist: Sangli.415311"/>
+          </div>
+          <div class="field-group">
+            <label>DTE / MSBTE Line</label>
+            <input type="text" id="f_dteLine" value="DTE Code-EN6304 (NBA &amp; NAAC Accredited Institute) MSBTE Code-0991"/>
+          </div>
+          <div class="field-group">
+            <label>Phone / Email / Web</label>
+            <input type="text" id="f_contactLine" value="Phone: 7755900777   Email: aitrc@agiv.edu.in   Web : www.aitrcvita.edu.in"/>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Left Official</label>
+              <input type="text" id="f_leftOfficialName" value="Hon.Adv.Sadashivrao H Patil"/>
+              <input type="text" id="f_leftOfficialTitle" value="Ex.MLA. Founder" style="margin-top:4px"/>
+            </div>
+            <div class="field-group">
+              <label>Right Official</label>
+              <input type="text" id="f_rightOfficialName" value="Hon.Adv.Vaibhav S Patil"/>
+              <input type="text" id="f_rightOfficialTitle" value="President" style="margin-top:4px"/>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>University Name</label>
+            <input type="text" id="f_universityName" value="DR.BABASAHEB AMBEDKAR TECHNOLOGICAL UNIVERSITY,"/>
+          </div>
+          <div class="field-group">
+            <label>University Location</label>
+            <input type="text" id="f_universityLocation" value="Lonere- Raigad"/>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form-body -->
+
+    <!-- FORM ACTIONS -->
+    <div class="form-footer">
+      <div class="calc-summary" id="calcSummary">
+        <span>Credits: <strong id="s_credits">0</strong></span>
+        <span>GP: <strong id="s_gp">0</strong></span>
+        <span>SGPA: <strong id="s_sgpa">0.00</strong></span>
+      </div>
+      <div class="footer-actions">
+        <button class="btn btn-save" id="btnSave">💾 Save to DB</button>
+        <button class="btn btn-primary" id="btnDownloadPDF">⬇ Download PDF</button>
+        <button class="btn btn-secondary" id="btnPrint">🖨 Print</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RIGHT: PREVIEW PANEL -->
+  <main class="preview-panel">
+    <div class="preview-toolbar">
+      <span class="preview-label">📄 Live Preview</span>
+      <div class="zoom-controls">
+        <button class="btn-zoom" id="btnZoomOut">−</button>
+        <span id="zoomLevel">85%</span>
+        <button class="btn-zoom" id="btnZoomIn">＋</button>
+        <button class="btn-zoom" id="btnZoomFit">Fit</button>
+      </div>
+    </div>
+    <div class="preview-scroller" id="previewScroller">
+      <div class="preview-scale-wrap" id="previewScale">
+        <!-- THE MARKSHEET -->
+        <div class="marksheet" id="marksheet">
+
+          <!-- OUTER BORDER -->
+          <div class="ms-outer-border">
+
+            <!-- INSTITUTION HEADER -->
+            <div class="ms-inst-header">
+              <div class="ms-trust-name" id="p_trust"></div>
+              <div class="ms-inst-name" id="p_institutionName"></div>
+              <div class="ms-inst-address" id="p_address"></div>
+              <div class="ms-inst-dte" id="p_dteLine"></div>
+              <div class="ms-inst-contact" id="p_contactLine"></div>
+              <div class="ms-inst-officials">
+                <div class="ms-official-left">
+                  <div class="ms-official-name" id="p_leftOfficialName"></div>
+                  <div class="ms-official-title" id="p_leftOfficialTitle"></div>
+                </div>
+                <div class="ms-official-right">
+                  <div class="ms-official-name" id="p_rightOfficialName"></div>
+                  <div class="ms-official-title" id="p_rightOfficialTitle"></div>
+                </div>
+              </div>
+            </div><!-- /inst-header -->
+
+            <!-- UNIVERSITY SECTION -->
+            <div class="ms-univ-section">
+              <div class="ms-univ-name" id="p_universityName"></div>
+              <div class="ms-univ-location" id="p_universityLocation"></div>
+              <div class="ms-report-title">SEMESTER GRADE  REPORT</div>
+            </div>
+
+            <!-- STUDENT META -->
+            <div class="ms-meta-table">
+              <div class="ms-meta-row">
+                <span class="ms-meta-label">EXAMINATION</span>
+                <span class="ms-meta-value" id="p_examination"></span>
+              </div>
+              <div class="ms-meta-row">
+                <span class="ms-meta-label">FACULTY</span>
+                <span class="ms-meta-value" id="p_faculty"></span>
+              </div>
+              <div class="ms-meta-row">
+                <span class="ms-meta-label">INSTITUTE NAME</span>
+                <span class="ms-meta-value" id="p_institute"></span>
+              </div>
+              <div class="ms-meta-row">
+                <span class="ms-meta-label">PROGRAMME</span>
+                <span class="ms-meta-value" id="p_programme"></span>
+              </div>
+              <div class="ms-meta-row-inline">
+                <div class="ms-prn-block">
+                  <span class="ms-meta-label">PRN</span>
+                  <span class="ms-meta-value" id="p_prn"></span>
+                </div>
+                <div class="ms-sem-block">
+                  <span class="ms-meta-label-right">SEMESTER</span>
+                  <span class="ms-meta-value ms-sem-val" id="p_semester"></span>
+                </div>
+              </div>
+              <div class="ms-meta-row ms-name-row">
+                <span class="ms-meta-label">STUDENTS'S NAME</span>
+                <span class="ms-meta-value ms-student-name" id="p_studentName"></span>
+              </div>
+            </div>
+
+            <!-- SUBJECTS TABLE -->
+            <table class="ms-subject-table">
+              <thead>
+                <tr>
+                  <th class="th-code">SUBJECT CODE</th>
+                  <th class="th-name">SUBJECT NAME</th>
+                  <th class="th-credits">CREDITS</th>
+                  <th class="th-grade">GRADE</th>
+                </tr>
+              </thead>
+              <tbody id="p_subjectRows"></tbody>
+            </table>
+
+            <!-- SPACER -->
+            <div class="ms-spacer"></div>
+
+            <!-- PERFORMANCE TABLE -->
+            <table class="ms-perf-table">
+              <thead>
+                <tr>
+                  <th colspan="4" class="perf-section-head">CURRENT SEMESTER PERFORMANCE</th>
+                  <th colspan="3" class="perf-section-head">CUMULATIVE PERFORMANCE</th>
+                </tr>
+                <tr>
+                  <th>CREDITS</th>
+                  <th>EARNED CREDITS</th>
+                  <th>GRADE POINT</th>
+                  <th>SGPA</th>
+                  <th>CREDITS</th>
+                  <th>GRADE POINT</th>
+                  <th>CGPA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="p_totalCredits"></td>
+                  <td id="p_earnedCredits"></td>
+                  <td id="p_gradePoints"></td>
+                  <td id="p_sgpa"></td>
+                  <td id="p_cumCredits"></td>
+                  <td id="p_cumGradePoints"></td>
+                  <td id="p_cgpa"></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- SPACER BOTTOM -->
+            <div class="ms-spacer-bottom"></div>
+
+            <!-- SIGNATURES -->
+            <div class="ms-signatures">
+              <div class="ms-sig">Dept. Exam Coordinator</div>
+              <div class="ms-sig">HoD</div>
+              <div class="ms-sig">Principal</div>
+            </div>
+
+          </div><!-- /outer-border -->
+        </div><!-- /marksheet -->
+      </div>
+    </div><!-- /preview-scroller -->
+  </main>
+
+</div><!-- /app-shell -->
+
+<!-- SAVED REPORTS MODAL -->
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Saved Reports</h3>
+      <button class="modal-close" id="btnModalClose">✕</button>
+    </div>
+    <div class="modal-body" id="savedReportsList">
+      <p class="empty-msg">Loading…</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- COPYRIGHT FOOTER -->
+<footer class="copyright-footer">
+  <span>&#169; <span id="copyrightYear"></span> Vijay Pawar - All rights reserved.</span>
+</footer>
+
+<script src="script.js"></script>
+<script>document.getElementById("copyrightYear").textContent = new Date().getFullYear();</script>
+</body>
+</html>
