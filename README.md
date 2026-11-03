@@ -1,3 +1,6 @@
+#link
+https://aitsemresultgeneretorvp.netlify.app
+
 # 🎓 Semester Grade Report Generator
 
 A full-stack web application that generates official-style semester grade reports matching the DBATU/AITRC marksheet format.
